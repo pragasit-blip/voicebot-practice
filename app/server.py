@@ -6,6 +6,7 @@ from fastapi import FastAPI, Header, HTTPException, Request
 from app.rules import precheck, get_price, validate_outcome
 import html as H
 from fastapi.responses import HTMLResponse
+from app.rules import CUSTOMERS
 
 load_dotenv()
 SECRET = os.getenv("TOOL_SECRET", "")
@@ -73,3 +74,33 @@ def call_page(cid: str):
 <h2>{H.escape(cid)} {H.escape(c['first_name_th'])} (consent: {c['call_consent']})</h2>
 <elevenlabs-convai agent-id="{AGENT_ID}" dynamic-variables="{dv}"></elevenlabs-convai>
 <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async></script>"""
+
+def build_vars(cid, c):
+    return {"customer_id": cid, "first_name": c["first_name_th"],
+            "trade": c["trade"], "last_product": c["last_product"],
+            "consent": c["call_consent"], "has_20v_battery": c["has_20v_battery"]}
+
+@app.get("/customers")
+def customers():
+    return [{"id": k, "name": v["first_name_th"], "consent": v["call_consent"],
+             "last": v["last_product"], "trade": v["trade"]} for k, v in CUSTOMERS.items()]
+
+@app.get("/vars/{cid}")
+def vars_(cid: str):
+    r = precheck(cid)
+    if not r["ok"]:
+        return r
+    return {"ok": True, "needs_permission": r["needs_permission"],
+            "vars": build_vars(cid, r["customer"])}
+
+@app.get("/results")
+def results():
+    try:
+        return httpx.get(f"{CRM}/calls", timeout=3).json()[-10:][::-1]
+    except Exception:
+        return []
+
+@app.get("/", response_class=HTMLResponse)
+def console():
+    page = Path("app/console.html").read_text(encoding="utf-8")
+    return page.replace("__AGENT_ID__", AGENT_ID)

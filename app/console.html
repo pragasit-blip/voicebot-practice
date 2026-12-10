@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<title>OSUKA Voicebot Test Console</title>
+<style>
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#0f172a;color:#e2e8f0}
+header{padding:16px 24px;background:#0b1f4b;border-bottom:3px solid #e0115f}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:#94a3b8;font-size:13px}
+main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px 24px}
+.card{background:#1e293b;border-radius:10px;padding:16px}
+h2{font-size:15px;margin:0 0 10px;color:#cbd5e1}
+select,button{width:100%;padding:10px;font-size:15px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0}
+button{margin-top:12px;background:#e0115f;border:0;font-weight:600;cursor:pointer}
+button:disabled{background:#475569;cursor:not-allowed}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:600;font-size:13px;margin-top:12px}
+.ok{background:#14532d;color:#86efac}.warn{background:#713f12;color:#fde68a}.no{background:#7f1d1d;color:#fca5a5}
+dl{display:grid;grid-template-columns:110px 1fr;gap:4px;margin:12px 0 0;font-size:14px}dt{color:#94a3b8}dd{margin:0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #334155}
+th{color:#94a3b8;font-weight:500}#bot{min-height:80px;color:#94a3b8}
+</style></head><body>
+<header><h1>OSUKA Voicebot – Test Console</h1>
+<p>สำหรับทดสอบและ QA เท่านั้น ข้อมูลลูกค้าเป็นข้อมูลสมมติ</p></header>
+<main>
+<section class="card">
+  <h2>1. เลือกลูกค้า</h2>
+  <select id="cust"></select>
+  <div id="badge"></div>
+  <dl id="info"></dl>
+  <button id="go" disabled>2. เริ่มสาย</button>
+</section>
+<section>
+  <div class="card"><h2>สนทนา</h2><div id="bot">เลือกลูกค้าแล้วกดเริ่มสาย ปุ่มคุยจะขึ้นที่มุมขวาล่าง</div></div>
+  <div class="card" style="margin-top:16px"><h2>ผลที่บันทึกเข้า CRM (ล่าสุด 10 รายการ)</h2>
+  <table><thead><tr><th>#</th><th>ลูกค้า</th><th>ผล</th><th>ราคา</th><th>โทรกลับ</th><th>โน้ต</th><th>เวลา</th></tr></thead>
+  <tbody id="res"></tbody></table></div>
+</section>
+</main>
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async></script>
+<script>
+{
+const AGENT = "__AGENT_ID__";
+const $ = id => document.getElementById(id);
+let current = null;
+
+function el(tag, text){ const e=document.createElement(tag); e.textContent=text ?? ""; return e; }
+
+async function loadCustomers(){
+  const list = await (await fetch("/customers")).json();
+  $("cust").append(el("option","-- เลือก --"));
+  for(const c of list){
+    const o = el("option", `${c.id} ${c.name} (consent: ${c.consent})`);
+    o.value = c.id; $("cust").append(o);
+  }
+  $("cust").onchange = () => pick(list.find(c => c.id === $("cust").value));
+}
+
+async function pick(c){
+  $("badge").replaceChildren(); $("info").replaceChildren(); $("go").disabled = true; current = null;
+  if(!c) return;
+  const r = await (await fetch("/vars/" + c.id)).json();
+  let b;
+  if(!r.ok) b = Object.assign(el("span","ห้ามโทร: " + r.reason),{className:"badge no"});
+  else if(r.needs_permission) b = Object.assign(el("span","โทรได้ แต่ต้องขออนุญาตก่อนเสนอขาย"),{className:"badge warn"});
+  else b = Object.assign(el("span","โทรได้"),{className:"badge ok"});
+  $("badge").append(b);
+  for(const [k,v] of [["อาชีพ",c.trade],["ซื้อล่าสุด",c.last],["consent",c.consent]]){
+    $("info").append(el("dt",k), el("dd",v));
+  }
+  if(r.ok){ current = r.vars; $("go").disabled = false; }
+}
+
+$("go").onclick = () => {
+  if(!current) return;
+  $("bot").replaceChildren(el("p", `กำลังคุยกับ ${current.first_name} (${current.customer_id}) กดปุ่มที่มุมขวาล่างเพื่อเริ่ม`));
+  document.querySelectorAll("elevenlabs-convai").forEach(w => w.remove());
+  const w = document.createElement("elevenlabs-convai");
+  w.setAttribute("agent-id", AGENT);
+  w.setAttribute("dynamic-variables", JSON.stringify(current));
+  document.body.append(w);
+};
+
+async function loadResults(){
+  try{
+    const rows = await (await fetch("/results")).json();
+    $("res").replaceChildren(...rows.map(r => {
+      const tr = document.createElement("tr");
+      for(const v of [r.id, r.customer_id, r.outcome, r.quoted_price_thb ?? "", r.callback_time ?? "", r.notes ?? "", r.received_at])
+        tr.append(el("td", String(v)));
+      return tr;
+    }));
+  }catch(e){}
+}
+
+loadCustomers(); loadResults(); setInterval(loadResults, 4000);
+}
+</script>
+</body></html>
