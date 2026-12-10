@@ -4,6 +4,8 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Request
 from app.rules import precheck, get_price, validate_outcome
+import html as H
+from fastapi.responses import HTMLResponse
 
 load_dotenv()
 SECRET = os.getenv("TOOL_SECRET", "")
@@ -54,3 +56,20 @@ async def post_call(req: Request):
     (AUDIT / f"call_{int(time.time())}.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return {"ok": True}
+
+AGENT_ID = os.getenv("ELEVENLABS_AGENT_ID", "")
+
+@app.get("/call/{cid}", response_class=HTMLResponse)
+def call_page(cid: str):
+    r = precheck(cid)
+    if not r["ok"]:
+        return f"<meta charset=utf-8><h2>{H.escape(cid)}: ไม่โทร ({r['reason']})</h2>"
+    c = r["customer"]
+    v = {"customer_id": cid, "first_name": c["first_name_th"],
+         "trade": c["trade"], "last_product": c["last_product"],
+         "consent": c["call_consent"], "has_20v_battery": c["has_20v_battery"]}
+    dv = H.escape(json.dumps(v, ensure_ascii=False))
+    return f"""<!doctype html><meta charset="utf-8"><title>Call {cid}</title>
+<h2>{H.escape(cid)} {H.escape(c['first_name_th'])} (consent: {c['call_consent']})</h2>
+<elevenlabs-convai agent-id="{AGENT_ID}" dynamic-variables="{dv}"></elevenlabs-convai>
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async></script>"""
