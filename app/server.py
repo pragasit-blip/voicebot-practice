@@ -14,6 +14,7 @@ CRM = os.getenv("CRM_URL", "http://127.0.0.1:8099")
 AUDIT = Path("audit"); AUDIT.mkdir(exist_ok=True)
 SAY = {3070: "สามพันเจ็ดสิบบาท", 1160: "หนึ่งพันหนึ่งร้อยหกสิบบาท"}
 app = FastAPI()
+LOGGED = {}
 
 def auth(x):
     if not SECRET or x != SECRET:
@@ -36,6 +37,8 @@ def send_crm(b):
     if errs:
         return {"saved": False, "blocked_by_us": errs}
     r = httpx.post(f"{CRM}/call-outcome", json=b, timeout=5)
+    if r.status_code == 201:
+        LOGGED[b["customer_id"]] = time.time()
     return {"saved": r.status_code == 201, "crm": r.json()}
 
 @app.post("/tools/log_outcome")
@@ -54,8 +57,20 @@ def tool_cb(body: dict, x_tool_secret: str = Header(None)):
 @app.post("/webhook/post-call")
 async def post_call(req: Request):
     data = await req.json()
-    (AUDIT / f"call_{int(time.time())}.json").write_text(
+    d = data.get("data", {})
+    conv = d.get("conversation_id", "unknown")
+    (AUDIT / f"{conv}.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    dv = (d.get("conversation_initiation_client_data") or {}).get("dynamic_variables") or {}
+    cid = dv.get("customer_id")
+    if cid and time.time() - LOGGED.get(cid, 0) > 600:
+        spoke = any(t.get("role") == "user" and t.get("message") for t in d.get("transcript", []))
+        summary = ((d.get("analysis") or {}).get("transcript_summary") or "").strip()
+        note = f"auto[{conv}]: ลูกค้าวางสายก่อนจบ. {summary}"
+        send_crm({"customer_id": cid,
+                  "outcome": "NOT_NOW" if spoke else "NO_ANSWER",
+                  "product_offered": "OCPS427-D1",
+                  "notes": note[:300]})
     return {"ok": True}
 
 AGENT_ID = os.getenv("ELEVENLABS_AGENT_ID", "")
