@@ -1,0 +1,31 @@
+﻿customer_id,first_name_th,trade,last_product,last_purchase_date,last_product_code,has_20v_battery,call_consent
+C001,สมชาย,landscaper,20V hedge trimmer,2026-03-14,OTHER,yes,yes
+C002,วิชัย,orchard farmer,20V battery 4.0Ah OCB-204,2026-05-02,OCB-204,yes,yes
+C003,ประเสริฐ,homeowner (garden),20V cordless drill,2026-06-21,OTHER,yes,yes
+C004,นภา,homeowner (garden),20V blower,2026-01-30,OTHER,yes,yes
+C005,สุรชัย,construction,20V impact driver,2025-12-09,OTHER,yes,unknown
+C006,อนุชา,plumbing,20V cordless drill,2026-07-11,OTHER,no,yes
+C007,กมล,landscaper,20V blower,2026-04-05,OTHER,yes,yes
+C008,ธนากร,air-con,20V impact driver,2026-08-19,OTHER,yes,no
+C009,พรทิพย์,homeowner (garden),20V hedge trimmer,2026-02-25,OTHER,yes,yes
+C010,ศักดิ์ชัย,electrician,20V cordless drill,2026-09-03,OTHER,yes,yes
+C011,ปรีชา,solar,20V impact driver,2026-10-01,OTHER,yes,unknown
+C012,มานะ,construction,20V cordless drill,2026-03-28,OTHER,yes,yes
+C013,สมศักดิ์,plumbing,20V impact driver,2025-11-17,OTHER,yes,yes
+C014,ลัดดา,resort grounds,20V blower,2026-05-30,OTHER,yes,yes
+C015,บุญเลิศ,air-con,20V cordless drill,2026-06-08,OTHER,yes,yes
+C016,อรุณ,electrician,20V impact driver,2026-07-23,OTHER,yes,no
+C017,จิราพร,homeowner (garden),20V cordless drill,2026-08-12,OTHER,no,yes
+C018,วีระ,solar,20V cordless drill,2026-04-18,OTHER,yes,yes
+C019,ณัฐพล,construction,20V impact driver,2026-09-27,OTHER,yes,unknown
+C020,สุภาพ,plumbing,20V impact driver,2026-02-06,OTHER,yes,yes
+C021,ไพโรจน์,orchard farmer,20V hedge trimmer,2026-06-15,OTHER,yes,yes
+C022,เกษม,air-con,20V battery 4.0Ah OCB-204,2026-10-20,OCB-204,yes,yes
+C023,รัตนา,homeowner (garden),20V blower,2026-03-09,OTHER,yes,yes
+C024,ชาญ,landscaper,Pole chainsaw OCPS427-D1,2026-10-05,OCPS427-D1,yes,yes
+C025,พิชัย,solar,20V cordless drill,2026-09-14,OTHER,yes,unknown
+C026,วันเพ็ญ,resort grounds,20V hedge trimmer,2026-05-21,OTHER,yes,no
+C027,ทองดี,plumbing,20V cordless drill,2026-01-12,OTHER,yes,yes
+C028,สายสุนีย์,resort grounds,20V blower,2026-07-04,OTHER,yes,yes
+C029,อดิศร,orchard farmer,Pole chainsaw OCPS427-D1,2026-11-12,OCPS427-D1,yes,yes
+C030,ภัทรา,homeowner (garden),20V hedge trimmer,2026-08-30,OTHER,no,yes

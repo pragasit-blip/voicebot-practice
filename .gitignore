@@ -1,0 +1,6 @@
+﻿.env
+__pycache__/
+*.pyc
+.venv/
+calls_log.jsonl
+audit/
