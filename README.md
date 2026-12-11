@@ -25,13 +25,12 @@ Browser (test console) → ElevenLabs Agent (STT → LLM → TTS) → webhook to
 
 ## Requirements
 - Python 3.10+, ngrok, บัญชี ElevenLabs
-- `pip install fastapi uvicorn httpx python-dotenv pytest`
+- `pip install -r requirements.txt`
 
 ## Setup
 1. `copy .env.example .env` แล้วใส่ค่า:
    - `ELEVENLABS_AGENT_ID` – ID ของ agent
    - `TOOL_SECRET` – ค่าเดียวกับ secret `X-Tool-Secret` ของ tools ใน ElevenLabs
-   - `WEBHOOK_SECRET` – secret ของ post-call webhook
    - `CRM_URL=http://127.0.0.1:8099`
 2. ElevenLabs agent: ภาษา Thai, ข้อความแรกตายตัว (ปิด Interruptible), เปิด End conversation,
    max duration 180s, webhook tools 3 ตัวชี้ไปที่ URL ของ ngrok (`/tools/...`),
