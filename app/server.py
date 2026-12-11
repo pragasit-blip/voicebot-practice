@@ -61,7 +61,10 @@ def tool_cb(body: dict, x_tool_secret: str = Header(None)):
          "product_offered": "OCPS427-D1",
          "callback_time": body.get("callback_time"),
          "notes": body.get("summary", "")[:300]}
-    return send_crm(b)
+      r = send_crm(b)
+        if r.get("saved"):
+        r["next"] = "นัดเรียบร้อย ยืนยันวันเวลากับลูกค้าสั้น ๆ แล้วลาครั้งเดียว และเรียก end_call ทันที ห้ามรอ ห้ามถามเพิ่ม"
+    return r
 
 @app.post("/webhook/post-call")
 async def post_call(req: Request):
