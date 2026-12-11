@@ -7,6 +7,7 @@ from app.rules import precheck, get_price, validate_outcome
 import html as H
 from fastapi.responses import HTMLResponse
 from app.rules import CUSTOMERS
+import re
 
 load_dotenv()
 SECRET = os.getenv("TOOL_SECRET", "")
@@ -43,7 +44,15 @@ def send_crm(b):
 
 @app.post("/tools/log_outcome")
 def tool_log(body: dict, x_tool_secret: str = Header(None)):
-    auth(x_tool_secret); return send_crm(body)
+    auth(x_tool_secret)
+    m = re.match(r"[A-Z_]+", str(body.get("outcome", "")).strip().upper())
+    body["outcome"] = m.group(0) if m else ""
+    r = send_crm(body)
+    if r.get("saved"):
+        r["next"] = "บันทึกแล้ว ถ้าพูดคำลาไปแล้วห้ามพูดซ้ำ ให้เรียก end_call ทันทีโดยไม่พูดอะไร ถ้ายังไม่ได้ลา ให้พูดคำลาสั้น ๆ ครั้งเดียวแล้วเรียก end_call"
+    else:
+        r["hint"] = "ห้ามลองซ้ำเกิน 1 ครั้ง outcome ต้องเป็นค่าเดียวจาก: INTERESTED, NOT_NOW, NOT_INTERESTED, DO_NOT_CALL, CALLBACK, NO_ANSWER, WRONG_NUMBER"
+    return r
 
 @app.post("/tools/book_callback")
 def tool_cb(body: dict, x_tool_secret: str = Header(None)):
