@@ -2,7 +2,7 @@
 
 - Customer: C001 สมชาย (landscaper, เคยซื้อ 20V hedge trimmer, consent: yes, มีแบต 20V)
 - Channel: ElevenLabs widget ผ่าน test console
-- Duration: 1:49
+- Duration: 1:58
 - Outcome in CRM: CALLBACK, พรุ่งนี้ 09:00 (ถามเรื่องการรับประกัน)
 
 ---
@@ -53,7 +53,7 @@ _Agent ended the conversation._
 | Real price via tool (rule 3) | 0:52–0:53 |
 | Not on page → person follows up, no guessing | 1:09 |
 | Human callback booked + logged | 1:25 |
-| Call < 3 minutes (rule 5) | 1:49 |
+| Call < 3 minutes (rule 5) | 1:58 |
 
 ## Known issues seen in this call (fixed after recording)
 - 0:12 บอททักทายซ้ำ → เพิ่มกฎห้ามทักซ้ำใน prompt
