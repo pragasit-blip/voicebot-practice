@@ -2,7 +2,7 @@
 
 **Demo video (2–3 min):** [ดูคลิป](https://drive.google.com/file/d/1qf8cmTSZsrT4_pXhVnCl7dPOAyWRog0t/view?usp=sharing)  
 **Transcript:** [`docs/demo/transcript.md`](docs/demo/transcript.md)  
-**เวลาลงมือทำ:** ~7 ชม. (ดู [`TIMELOG.md`](TIMELOG.md))
+**เวลาลงมือทำ:** ~6 ชม. (ดู [`TIMELOG.md`](TIMELOG.md))
 
 บอทเสียงภาษาไทยที่โทรหาลูกค้าเดิม 1 สาย เพื่อแนะนำเลื่อยตัดกิ่งสูงไร้สาย OCPS427-D1
 บังคับกฎสำคัญ (consent, ราคา, หยุดเมื่อลูกค้าขอ) ด้วยโค้ดและ settings ไม่ใช่แค่ใน prompt
